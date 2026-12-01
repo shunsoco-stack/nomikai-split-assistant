@@ -108,6 +108,17 @@ npm run build
 npm start
 ```
 
+集金チェックのブラウザテストは、Chromium と WebKit の幅390pxで実行できます。`npm run build` の後に `npm start -- --port 3100` で起動し、別のターミナルで次を実行します。
+
+```powershell
+npm install --prefix .cache/browser-tools --no-save --no-package-lock playwright-core@1.63.0
+$env:PLAYWRIGHT_CORE_PATH = (Resolve-Path '.cache/browser-tools/node_modules/playwright-core').Path
+node (Join-Path $env:PLAYWRIGHT_CORE_PATH 'cli.js') install chromium webkit
+node tests/collection-browser-check.js
+```
+
+スクリーンショットは `.cache/collection-browser/` に保存されます。
+
 整形：
 
 ```powershell

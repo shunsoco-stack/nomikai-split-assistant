@@ -73,6 +73,7 @@ export function CollectView({ party }: { party: Party }) {
             .map((row) => {
               const member = party.members.find((value) => value.id === row.id)!;
               const paid = member.payment !== null;
+              const noPaymentNeeded = !paid && row.amount === 0;
               return (
                 <article className={`collection-row ${paid ? "paid" : ""}`} key={row.id}>
                   <div className="collection-person">
@@ -110,10 +111,10 @@ export function CollectView({ party }: { party: Party }) {
                       <input
                         type="checkbox"
                         checked={paid}
-                        disabled={future || row.amount === 0}
+                        disabled={future || noPaymentNeeded}
                         onChange={() => check(row.id, paid, row.amount)}
                       />
-                      {row.amount === 0 ? "集金不要" : "集金済み"}
+                      {noPaymentNeeded ? "集金不要" : "集金済み"}
                     </label>
                   </div>
                   {member.payment && (
@@ -124,7 +125,10 @@ export function CollectView({ party }: { party: Party }) {
                   {row.overpaid > 0 && (
                     <p className="warning">
                       設定変更により {yen(row.overpaid)}{" "}
-                      の返金が必要です。返金後に記録を取り消し、現在の会費で記録し直してください。
+                      の返金が必要です。
+                      {row.amount === 0
+                        ? "返金後に集金記録を取り消してください。"
+                        : "返金後に記録を取り消し、現在の会費で記録し直してください。"}
                     </p>
                   )}
                   {row.outstanding > 0 && (
